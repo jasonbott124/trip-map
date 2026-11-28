@@ -181,7 +181,9 @@
       });
     });
     document.querySelectorAll(".trip-item").forEach((el) => el.classList.toggle("active", el === li));
-    map.flyToBounds(tripLayers[id].getBounds().pad(0.25), { duration: 0.8 });
+    const b = tripLayers[id].getBounds();
+    if (b.getNorthEast().equals(b.getSouthWest())) map.flyTo(b.getCenter(), 13, { duration: 0.8 });
+    else map.flyToBounds(b.pad(0.25), { duration: 0.8 });
     document.body.classList.remove("sidebar-open");
   }
 

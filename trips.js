@@ -27,6 +27,19 @@ const { ph, vid } = E;
 
 const TRIPS = [
   {
+    id: "lady-bird-lake-2026",
+    name: "Lady Bird Lake Night Paddle",
+    type: "boat",
+    color: "#8a4fbf",
+    description: "Out on the water under the Austin skyline.",
+    labelDir: "left",
+    stops: [
+      { name: "Lady Bird Lake, Austin, TX", lat: 30.2621, lng: -97.7479, date: "2026-09-01",
+        photos: [ media("lady-bird-lake").ph("selfie"), media("lady-bird-lake").ph("skyline-1", "Downtown from the water"),
+                  media("lady-bird-lake").ph("skyline-2"), media("lady-bird-lake").ph("skyline-pano", "Skyline panorama") ] },
+    ],
+  },
+  {
     id: "west-tx-nm-2026",
     name: "West Texas & New Mexico",
     type: "road",
