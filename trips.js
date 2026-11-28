@@ -49,7 +49,7 @@ const TRIPS = [
           ph("headlamps-2", ""),
         ] },
       { name: "Little Missouri Falls area", lat: 34.4249, lng: -93.9238, date: "2026-11-23",
-        segmentType: "hike",
+        segmentType: "hike", labelDir: "top",
         photos: [
           ph("trail-poles", ""),
           ph("trail-gesture", ""),

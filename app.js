@@ -120,7 +120,8 @@
         stops.at(-1).lat === s.lat && stops.at(-1).lng === s.lng ? stops.at(-1) : null;
       const end = returnStop ? returnStop.date : s.dateEnd;
       const label = end ? `${fmtShort(s.date)} – ${fmtShort(end)}` : fmtShort(s.date);
-      if (label) m.bindTooltip(label, { permanent: true, direction: "right", offset: [10, 0], className: "date-label" });
+      if (label) m.bindTooltip(label, { permanent: true, direction: s.labelDir || "right",
+        offset: { left: [-10, 0], top: [0, -10], bottom: [0, 10] }[s.labelDir] || [10, 0], className: "date-label" });
 
       const thumbs = photos.length
         ? `<div class="thumbs">${photos.map((p, k) =>
