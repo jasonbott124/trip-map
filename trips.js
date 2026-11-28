@@ -12,7 +12,7 @@
 // ============================================================
 
 const SITE = {
-  title: "Our Trips",
+  title: "Our Adventures",
   subtitle: "",
 };
 
