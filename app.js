@@ -44,19 +44,42 @@
     return pts;
   }
 
+  // Real road geometry from OSRM (falls back to straight line if unavailable)
+  async function roadRoute(a, b) {
+    const key = `route:${a}|${b}`;
+    try { const c = localStorage.getItem(key); if (c) return JSON.parse(c); } catch (_) {}
+    const url = `https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=simplified&geometries=geojson`;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("route failed");
+    const j = await r.json();
+    const pts = j.routes[0].geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+    try { localStorage.setItem(key, JSON.stringify(pts)); } catch (_) {}
+    return pts;
+  }
+
   // ---------- Lightbox ----------
   const lb = { el: document.getElementById("lightbox"), img: document.getElementById("lb-img"),
                cap: document.getElementById("lb-cap"), list: [], i: 0 };
   function openLB(list, i) { lb.list = list; lb.i = i; showLB(); lb.el.hidden = false; }
-  function showLB() { const p = lb.list[lb.i]; lb.img.src = p.src; lb.cap.textContent = p.caption || ""; }
+  const lbVid = document.createElement("video");
+  lbVid.id = "lb-vid"; lbVid.controls = true; lbVid.playsInline = true;
+  lb.img.after(lbVid);
+  function showLB() {
+    const p = lb.list[lb.i];
+    lbVid.pause();
+    if (p.video) { lb.img.hidden = true; lbVid.hidden = false; lbVid.src = p.src; lbVid.play().catch(() => {}); }
+    else { lbVid.hidden = true; lbVid.removeAttribute("src"); lb.img.hidden = false; lb.img.src = p.src; }
+    lb.cap.textContent = p.caption || "";
+  }
+  const closeLB = () => { lb.el.hidden = true; lbVid.pause(); };
   function stepLB(d) { lb.i = (lb.i + d + lb.list.length) % lb.list.length; showLB(); }
-  document.getElementById("lb-close").onclick = () => (lb.el.hidden = true);
+  document.getElementById("lb-close").onclick = closeLB;
   document.getElementById("lb-prev").onclick = () => stepLB(-1);
   document.getElementById("lb-next").onclick = () => stepLB(1);
-  lb.el.addEventListener("click", (e) => { if (e.target === lb.el) lb.el.hidden = true; });
+  lb.el.addEventListener("click", (e) => { if (e.target === lb.el) closeLB(); });
   document.addEventListener("keydown", (e) => {
     if (lb.el.hidden) return;
-    if (e.key === "Escape") lb.el.hidden = true;
+    if (e.key === "Escape") closeLB();
     if (e.key === "ArrowLeft") stepLB(-1);
     if (e.key === "ArrowRight") stepLB(1);
   });
@@ -74,7 +97,8 @@
       const a = [stops[i - 1].lat, stops[i - 1].lng], b = [stops[i].lat, stops[i].lng];
       const segType = stops[i].segmentType || trip.type;
       const pts = segType === "flight" ? arc(a, b) : (stops[i].path || [a, b]);
-      L.polyline(pts, { color: trip.color, ...(LINE_STYLES[segType] || LINE_STYLES.road) }).addTo(group);
+      const line = L.polyline(pts, { color: trip.color, ...(LINE_STYLES[segType] || LINE_STYLES.road) }).addTo(group);
+      if (segType === "road" && !stops[i].path) roadRoute(a, b).then((r) => line.setLatLngs(r)).catch(() => {});
     }
 
     // Stops (skip duplicate end marker if it returns to start)
@@ -94,14 +118,15 @@
       // Date label (combine with return date if round trip)
       const returnStop = stops.length > 1 && idx === 0 &&
         stops.at(-1).lat === s.lat && stops.at(-1).lng === s.lng ? stops.at(-1) : null;
-      const label = returnStop ? `${fmtShort(s.date)} → ${fmtShort(returnStop.date)}` : fmtShort(s.date);
+      const end = returnStop ? returnStop.date : s.dateEnd;
+      const label = end ? `${fmtShort(s.date)} – ${fmtShort(end)}` : fmtShort(s.date);
       if (label) m.bindTooltip(label, { permanent: true, direction: "right", offset: [10, 0], className: "date-label" });
 
       const thumbs = photos.length
         ? `<div class="thumbs">${photos.map((p, k) =>
-            `<img src="${p.src}" alt="${p.caption || s.name}" data-k="${k}" loading="lazy">`).join("")}</div>`
+            `<div class="thumb ${p.video ? "is-video" : ""}"><img src="${p.thumb || p.src}" alt="${p.caption || s.name}" data-k="${k}" loading="lazy"></div>`).join("")}</div>`
         : `<div class="no-photos">No photos yet</div>`;
-      const when = returnStop ? `${fmtDate(s.date)} – ${fmtDate(returnStop.date)}` : fmtDate(s.date);
+      const when = end ? `${fmtDate(s.date)} – ${fmtDate(end)}` : fmtDate(s.date);
       const popup = L.popup({ maxWidth: 300, minWidth: 220 }).setContent(`
         <div class="popup">
           <div class="trip-tag" style="color:${trip.color}">${trip.name}</div>
@@ -119,13 +144,13 @@
     tripLayers[trip.id] = group;
 
     // Sidebar item
-    const dates = stops.map((s) => s.date).filter(Boolean).sort();
+    const dates = stops.flatMap((s) => [s.date, s.dateEnd]).filter(Boolean).sort();
     const nPhotos = stops.reduce((n, s) => n + (s.photos || []).length, 0);
     const li = document.createElement("li");
     li.className = "trip-item";
     li.innerHTML = `
       <div class="name"><span class="swatch" style="background:${trip.color}"></span>${trip.name}</div>
-      <div class="meta">${fmtDate(dates[0])} – ${fmtDate(dates.at(-1))} · ${trip.type} · ${nPhotos} photos</div>
+      <div class="meta">${fmtDate(dates[0])} – ${fmtDate(dates.at(-1))} · ${nPhotos} photos & videos</div>
       ${trip.description ? `<div class="desc">${trip.description}</div>` : ""}`;
     li.onclick = () => focusTrip(trip.id, li);
     listEl.appendChild(li);

@@ -1,14 +1,14 @@
 // ============================================================
 //  TRIP DATA — this is the only file you need to edit.
 // ============================================================
-//  - type:  "road" (solid line), "flight" (dashed arc), "hike" (dotted), "train", "boat"
-//  - color: any CSS color for the route line
-//  - stops: in order. lat/lng from Google Maps (right-click a spot → copy coords)
-//  - date:  "YYYY-MM-DD"  (shown as a label on the map)
-//  - photos: paths inside /photos, e.g. "photos/big-bend/sunrise.jpg"
-//            caption is optional
-//  - segmentType (optional, on a stop): overrides how you got TO this stop,
-//            e.g. a road trip where one leg was a flight
+//  Trip  type: "road" | "flight" | "hike" | "train" | "boat"
+//  Stop  fields:
+//    name, lat, lng         — location (Google Maps → right-click → copy coords)
+//    date / dateEnd         — "YYYY-MM-DD"; dateEnd for multi-day stops
+//    segmentType (optional) — how you got TO this stop, if different from trip type
+//    note (optional)        — short text under the name
+//    photos: [{ src, thumb?, caption?, video? }]
+//      video: true → src is an .mp4, thumb is its poster image
 // ============================================================
 
 const SITE = {
@@ -16,37 +16,46 @@ const SITE = {
   subtitle: "Every road trip & adventure, mapped",
 };
 
+const P = "photos/eagle-rock-loop/";
+const ph = (name, caption) => ({ src: `${P}${name}.jpg`, thumb: `${P}thumb-${name}.jpg`, caption });
+const vid = (name, caption) => ({ src: `${P}${name}.mp4`, thumb: `${P}thumb-${name}.jpg`, caption, video: true });
+
 const TRIPS = [
   {
-    id: "sample-trip-1",
-    name: "Sample Road Trip (placeholder)",
+    id: "eagle-rock-loop-2026",
+    name: "Eagle Rock Loop",
     type: "road",
-    color: "#e4572e",
-    description: "Placeholder — replace with a real trip.",
+    color: "#d9622b",
+    description: "Backpacking Arkansas's longest loop trail in the Ouachita National Forest, with peak fall color.",
     stops: [
-      { name: "Austin, TX", lat: 30.2849, lng: -97.7341, date: "2026-03-14",
-        note: "Start", photos: [] },
-      { name: "Marfa, TX", lat: 30.3094, lng: -104.0206, date: "2026-03-15",
-        photos: [] },
-      { name: "Big Bend NP", lat: 29.25, lng: -103.25, date: "2026-03-16",
+      { name: "Austin, TX", lat: 30.2672, lng: -97.7431, note: "Start", photos: [] },
+      { name: "Mountain Fork River, Beavers Bend, OK", lat: 34.1403, lng: -94.7065, date: "2026-11-21",
         photos: [
-          // { src: "photos/sample-trip-1/big-bend.jpg", caption: "Sunrise at the window" }
+          ph("mountain-fork-river", "Morning on the Mountain Fork"),
+          vid("mountain-fork-hillside", "Fall color on the bluff"),
         ] },
-      { name: "Austin, TX", lat: 30.2849, lng: -97.7341, date: "2026-03-19",
-        note: "Home", photos: [] },
-    ],
-  },
-  {
-    id: "sample-trip-2",
-    name: "Sample Flight Trip (placeholder)",
-    type: "flight",
-    color: "#2e86ab",
-    description: "Placeholder — replace with a real trip.",
-    stops: [
-      { name: "Austin, TX", lat: 30.1975, lng: -97.6664, date: "2026-07-01", photos: [] },
-      { name: "Denver, CO", lat: 39.7392, lng: -104.9903, date: "2026-07-01", photos: [] },
-      { name: "Rocky Mountain NP", lat: 40.3428, lng: -105.6836, date: "2026-07-03",
-        segmentType: "road", photos: [] },
+      { name: "Eagle Rock Loop: Winding Stairs trailhead", lat: 34.3661, lng: -93.9022,
+        date: "2026-11-21", dateEnd: "2026-11-23", note: "On trail",
+        photos: [
+          ph("trailhead-1", "Packed up and ready"),
+          ph("trailhead-2", "Trailhead"),
+          ph("trail-selfie-rock", ""),
+          ph("fall-forest-1", ""),
+          ph("fall-forest-2", ""),
+          ph("rain-jacket", ""),
+          vid("creek", "Creek along the trail"),
+          ph("frog", "Night frog"),
+          ph("headlamps-1", "Headlamp hours"),
+          ph("headlamps-2", ""),
+        ] },
+      { name: "Little Missouri Falls area", lat: 34.4249, lng: -93.9238, date: "2026-11-23",
+        segmentType: "hike",
+        photos: [
+          ph("trail-poles", ""),
+          ph("trail-gesture", ""),
+        ] },
+      { name: "Arlington, TX", lat: 32.7357, lng: -97.1081, date: "2026-11-24",
+        photos: [ ph("cat", "Cat break") ] },
     ],
   },
 ];
