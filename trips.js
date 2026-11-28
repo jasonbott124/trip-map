@@ -28,7 +28,7 @@ const { ph, vid } = E;
 const TRIPS = [
   {
     id: "lady-bird-lake-2026",
-    name: "Lady Bird Lake Night Paddle",
+    name: "Night Paddling & Bats",
     type: "boat",
     color: "#8a4fbf",
     description: "Out on the water under the Austin skyline.",
