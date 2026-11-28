@@ -46,9 +46,9 @@
 
   // Real road geometry from OSRM (falls back to straight line if unavailable)
   async function roadRoute(a, b) {
-    const key = `route:${a}|${b}`;
+    const key = `route2:${a}|${b}`;
     try { const c = localStorage.getItem(key); if (c) return JSON.parse(c); } catch (_) {}
-    const url = `https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=simplified&geometries=geojson`;
+    const url = `https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`;
     const r = await fetch(url);
     if (!r.ok) throw new Error("route failed");
     const j = await r.json();
