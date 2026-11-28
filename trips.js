@@ -16,11 +16,43 @@ const SITE = {
   subtitle: "Every road trip & adventure, mapped",
 };
 
-const P = "photos/eagle-rock-loop/";
-const ph = (name, caption) => ({ src: `${P}${name}.jpg`, thumb: `${P}thumb-${name}.jpg`, caption });
-const vid = (name, caption) => ({ src: `${P}${name}.mp4`, thumb: `${P}thumb-${name}.jpg`, caption, video: true });
+// helpers: media(folder) → { ph(name, caption), vid(name, caption) }
+const media = (dir) => ({
+  ph: (name, caption = "") => ({ src: `photos/${dir}/${name}.jpg`, thumb: `photos/${dir}/thumb-${name}.jpg`, caption }),
+  vid: (name, caption = "") => ({ src: `photos/${dir}/${name}.mp4`, thumb: `photos/${dir}/thumb-${name}.jpg`, caption, video: true }),
+});
+const W = media("west-tx-nm");
+const E = media("eagle-rock-loop");
+const { ph, vid } = E;
 
 const TRIPS = [
+  {
+    id: "west-tx-nm-2026",
+    name: "West Texas & New Mexico",
+    type: "road",
+    color: "#2b7bb9",
+    description: "Spring-fed swimming, caves, desert camping, a mountaintop fire lookout, and lava flows.",
+    stops: [
+      { name: "Austin, TX", lat: 30.2672, lng: -97.7431, note: "Start", photos: [] },
+      { name: "Balmorhea State Park, TX", lat: 30.9436, lng: -103.7822, date: "2026-10-24",
+        photos: [ W.ph("balmorhea-1", "Swim in the springs"), W.ph("balmorhea-2"), W.ph("truck-rest-stop"), W.ph("ladybug", "Spotted hitchhiker") ] },
+      { name: "Guadalupe foothills, NM", lat: 32.2637, lng: -104.6717, date: "2026-10-24", note: "Caving & camp",
+        photos: [ W.ph("drive-1", "Desert miles"), W.ph("drive-2"), W.ph("cave-1", "Cave day"), W.ph("cave-2"),
+                  W.ph("camp-1", "Camp at dusk"), W.ph("camp-2") ] },
+      { name: "Near Carlsbad, NM", lat: 32.2920, lng: -104.3413, date: "2026-10-25",
+        photos: [ W.vid("box-turtle", "Ornate box turtle crossing") ] },
+      { name: "Cloudcroft, NM", lat: 32.9587, lng: -105.7432, date: "2026-10-25",
+        photos: [ W.ph("chess", "Chess break") ] },
+      { name: "Monjeau Lookout, NM", lat: 33.4308, lng: -105.7315, date: "2026-10-25", dateEnd: "2026-10-26",
+        note: "Night at the fire lookout", labelDir: "top",
+        photos: [ W.ph("lookout-night", "Lookout under the stars"), W.ph("lookout-moon", "Moonrise"),
+                  W.ph("lookout-pano", "Sunrise over the Sacramento Mountains"), W.ph("lookout-morning"), W.ph("lookout-truck") ] },
+      { name: "Ruidoso, NM", lat: 33.3664, lng: -105.6653, date: "2026-10-26", labelDir: "bottom",
+        photos: [ W.ph("ruidoso-cafe", "Morning coffee") ] },
+      { name: "Valley of Fires, NM", lat: 33.6839, lng: -105.9195, date: "2026-10-26",
+        photos: [ W.ph("lava-1", "Lava flow"), W.ph("lava-2", "Pahoehoe ropes") ] },
+    ],
+  },
   {
     id: "eagle-rock-loop-2026",
     name: "Eagle Rock Loop",
