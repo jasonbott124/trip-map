@@ -1,6 +1,5 @@
 (() => {
   document.getElementById("site-title").textContent = SITE.title;
-  document.getElementById("site-subtitle").textContent = SITE.subtitle;
   document.title = SITE.title;
 
   // ---------- Map ----------
@@ -198,6 +197,16 @@
 
   document.getElementById("toggle-labels").onchange = (e) =>
     document.body.classList.toggle("no-labels", !e.target.checked);
-  document.getElementById("sidebar-toggle").onclick = () =>
-    document.body.classList.toggle("sidebar-open");
+  const isMobile = () => matchMedia("(max-width: 760px)").matches;
+  const relayout = () => setTimeout(() => map.invalidateSize(), 260);
+  document.getElementById("sidebar-toggle").onclick = () => {
+    if (isMobile()) document.body.classList.toggle("sidebar-open");
+    else document.body.classList.remove("sidebar-hidden");
+    relayout();
+  };
+  document.getElementById("sidebar-hide").onclick = () => {
+    if (isMobile()) document.body.classList.remove("sidebar-open");
+    else document.body.classList.add("sidebar-hidden");
+    relayout();
+  };
 })();

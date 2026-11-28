@@ -14,7 +14,8 @@ body { display: flex; }
   background: var(--bg); border-right: 1px solid var(--line); z-index: 1000;
   transition: transform .25s ease;
 }
-#sidebar h1 { font-family: Fraunces, Georgia, serif; font-size: 28px; margin: 0 0 4px; }
+#sidebar header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+#sidebar h1 { font-family: Fraunces, Georgia, serif; font-size: 28px; margin: 0; }
 #sidebar header p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
 #map { flex: 1; height: 100%; }
 
@@ -91,3 +92,14 @@ body.no-labels .date-label { display: none; }
 .trip-label b { font-family: Fraunces, Georgia, serif; font-size: 14px; }
 .trip-label span { color: var(--muted); font-size: 11px; font-weight: 600; }
 body.no-labels .trip-label { display: none; }
+
+/* hide / show sidebar */
+.icon-btn { border: 1px solid var(--line); background: white; border-radius: 8px; width: 32px; height: 32px;
+  font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink); flex: none; }
+.icon-btn:hover { border-color: var(--ink); }
+body.sidebar-hidden #sidebar { display: none; }
+body.sidebar-hidden #sidebar-toggle {
+  display: block; position: fixed; top: 12px; left: 60px; z-index: 1100; width: 42px; height: 42px;
+  border-radius: 10px; border: 1px solid var(--line); background: white; font-size: 20px; cursor: pointer;
+}
+@media (max-width: 760px) { body.sidebar-hidden #sidebar { display: block; } }

@@ -13,7 +13,7 @@
 
 const SITE = {
   title: "Our Trips",
-  subtitle: "Every road trip & adventure, mapped",
+  subtitle: "",
 };
 
 // helpers: media(folder) → { ph(name, caption), vid(name, caption) }
@@ -33,7 +33,7 @@ const TRIPS = [
     color: "#2b7bb9",
     description: "Spring-fed swimming, caves, desert camping, a mountaintop fire lookout, and lava flows.",
     stops: [
-      { name: "Austin, TX", lat: 30.2672, lng: -97.7431, note: "Start", photos: [] },
+      { name: "Austin, TX", lat: 30.2672, lng: -97.7431, date: "2026-10-23", note: "Start", photos: [] },
       { name: "Balmorhea State Park, TX", lat: 30.9436, lng: -103.7822, date: "2026-10-24",
         photos: [ W.ph("balmorhea-1", "Swim in the springs"), W.ph("balmorhea-2"), W.ph("truck-rest-stop"), W.ph("ladybug", "Spotted hitchhiker") ] },
       { name: "Guadalupe foothills, NM", lat: 32.2637, lng: -104.6717, date: "2026-10-24", note: "Caving & camp",
@@ -51,12 +51,12 @@ const TRIPS = [
         photos: [ W.ph("ruidoso-cafe", "Morning coffee") ] },
       { name: "Valley of Fires, NM", lat: 33.6839, lng: -105.9195, date: "2026-10-26",
         photos: [ W.ph("lava-1", "Lava flow"), W.ph("lava-2", "Pahoehoe ropes") ] },
-      { name: "Los Alamos, NM", lat: 35.8800, lng: -106.3031, photos: [] },
+      { name: "Los Alamos, NM", lat: 35.8800, lng: -106.3031, date: "2026-10-27", photos: [] },
     ],
   },
   {
     id: "eagle-rock-loop-2026",
-    name: "Eagle Rock Loop",
+    name: "Evil Cock Loop & Beaver's Bend",
     type: "road",
     color: "#d9622b",
     description: "Backpacking Arkansas's longest loop trail in the Ouachita National Forest, with peak fall color.",
@@ -67,7 +67,7 @@ const TRIPS = [
           ph("mountain-fork-river", "Morning on the Mountain Fork"),
           vid("mountain-fork-hillside", "Fall color on the bluff"),
         ] },
-      { name: "Eagle Rock Loop: Winding Stairs trailhead", lat: 34.3661, lng: -93.9022,
+      { name: "Evil Cock Loop: Winding Stairs trailhead", lat: 34.3661, lng: -93.9022,
         date: "2026-11-21", dateEnd: "2026-11-23", note: "On trail",
         photos: [
           ph("trailhead-1", "Packed up and ready"),
