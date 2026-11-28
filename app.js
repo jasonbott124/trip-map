@@ -27,6 +27,16 @@
     ? new Date(d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })
     : "";
 
+  function fmtRange(a, b) {
+    if (!a) return "";
+    if (!b || a === b) return fmtDate(a);
+    const A = new Date(a + "T12:00:00"), B = new Date(b + "T12:00:00");
+    const mon = (d) => d.toLocaleDateString("en-US", { month: "short" });
+    if (A.getFullYear() !== B.getFullYear()) return `${fmtDate(a)} – ${fmtDate(b)}`;
+    if (A.getMonth() === B.getMonth()) return `${mon(A)} ${A.getDate()}–${B.getDate()}, ${A.getFullYear()}`;
+    return `${mon(A)} ${A.getDate()} – ${mon(B)} ${B.getDate()}, ${A.getFullYear()}`;
+  }
+
   // Curved arc for flights (simple quadratic bezier)
   function arc(a, b, n = 40) {
     const [lat1, lng1] = a, [lat2, lng2] = b;
@@ -102,6 +112,7 @@
     }
 
     // Stops (skip duplicate end marker if it returns to start)
+    const markers = [];
     stops.forEach((s, idx) => {
       const isReturn = idx === stops.length - 1 && idx > 0 &&
         s.lat === stops[0].lat && s.lng === stops[0].lng;
@@ -115,13 +126,8 @@
       const m = L.marker([s.lat, s.lng], { icon, opacity: isReturn ? 0 : 1, interactive: !isReturn }).addTo(group);
       if (isReturn) return;
 
-      // Date label (combine with return date if round trip)
-      const returnStop = stops.length > 1 && idx === 0 &&
-        stops.at(-1).lat === s.lat && stops.at(-1).lng === s.lng ? stops.at(-1) : null;
-      const end = returnStop ? returnStop.date : s.dateEnd;
-      const label = end ? `${fmtShort(s.date)} – ${fmtShort(end)}` : fmtShort(s.date);
-      if (label) m.bindTooltip(label, { permanent: true, direction: s.labelDir || "right",
-        offset: { left: [-10, 0], top: [0, -10], bottom: [0, 10] }[s.labelDir] || [10, 0], className: "date-label" });
+      markers[idx] = m;
+      const end = s.dateEnd;
 
       const thumbs = photos.length
         ? `<div class="thumbs">${photos.map((p, k) =>
@@ -144,14 +150,25 @@
 
     tripLayers[trip.id] = group;
 
-    // Sidebar item
+    // One label per trip: title + date range, on the farthest stop from the start (or trip.labelAt)
     const dates = stops.flatMap((s) => [s.date, s.dateEnd]).filter(Boolean).sort();
+    let at = trip.labelAt;
+    if (at === undefined) {
+      const d2 = (s) => (s.lat - stops[0].lat) ** 2 + (s.lng - stops[0].lng) ** 2;
+      at = stops.reduce((best, s, i) => (d2(s) > d2(stops[best]) ? i : best), 0);
+    }
+    if (markers[at]) markers[at].bindTooltip(
+      `<div class="tl" style="border-color:${trip.color}"><b>${trip.name}</b><span>${fmtRange(dates[0], dates.at(-1))}</span></div>`,
+      { permanent: true, direction: trip.labelDir || "right", offset: trip.labelDir === "left" ? [-12, 0] : [12, 0],
+        className: "trip-label" });
+
+    // Sidebar item
     const nPhotos = stops.reduce((n, s) => n + (s.photos || []).length, 0);
     const li = document.createElement("li");
     li.className = "trip-item";
     li.innerHTML = `
       <div class="name"><span class="swatch" style="background:${trip.color}"></span>${trip.name}</div>
-      <div class="meta">${fmtDate(dates[0])} – ${fmtDate(dates.at(-1))} · ${nPhotos} photos & videos</div>
+      <div class="meta">${fmtRange(dates[0], dates.at(-1))} · ${nPhotos} photos & videos</div>
       ${trip.description ? `<div class="desc">${trip.description}</div>` : ""}`;
     li.onclick = () => focusTrip(trip.id, li);
     listEl.appendChild(li);

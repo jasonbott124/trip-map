@@ -51,6 +51,7 @@ const TRIPS = [
         photos: [ W.ph("ruidoso-cafe", "Morning coffee") ] },
       { name: "Valley of Fires, NM", lat: 33.6839, lng: -105.9195, date: "2026-10-26",
         photos: [ W.ph("lava-1", "Lava flow"), W.ph("lava-2", "Pahoehoe ropes") ] },
+      { name: "Los Alamos, NM", lat: 35.8800, lng: -106.3031, photos: [] },
     ],
   },
   {
